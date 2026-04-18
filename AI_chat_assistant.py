@@ -18,7 +18,7 @@ st.set_page_config(
     page_icon="🤖",
     # 布局
     layout="wide",
-    # 侧边栏状态
+    # 侧边栏状态：
     initial_sidebar_state="expanded",
     menu_items={
         'Get Help': 'https://www.extremelycoolapp.com/help',
