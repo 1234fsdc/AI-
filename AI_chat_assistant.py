@@ -11,6 +11,10 @@
 import streamlit as st
 import os
 from openai import OpenAI
+from datetime import datetime
+import json
+
+
 
 # 数字页面的配置项
 st.set_page_config(
@@ -26,11 +30,47 @@ st.set_page_config(
         'About': "# This is a header. This is an *extremely* cool app!"
     }
 )
+
+# 生成会话唯一标识
+def generate_session():
+    return datetime.now().strftime("%Y%m%d_%H-%M-%S")
+
+# 保存会话数据
+def save_session():
+    if st.session_state.current_session:
+        # session_state中还有还很多其他的数据，因此要创建一个新的会话对象来存放会话数据
+        session_data = {
+            "nick_name": st.session_state.nick_name,
+            "nature": st.session_state.nature,
+            "messages": st.session_state.messages,
+            "current_session": st.session_state.current_session 
+        }
+        # 创建一个session文件夹，如果不存在则创建，存在则覆盖
+        session_dir = os.path.join(os.path.dirname(__file__), "session")
+        if not os.path.exists(session_dir):
+            os.makedirs(session_dir)
+        # 保存会话数据到文件
+        file_path = os.path.join(session_dir, f"{st.session_state.current_session}.json")
+        with open(file_path, "w", encoding="utf-8") as f:
+            json.dump(session_data, f, ensure_ascii=False, indent=2)
+
+def load_sessions():
+    session_list = []
+    session_dir = os.path.join(os.path.dirname(__file__), "session")
+    if os.path.exists(session_dir):
+        for session in os.listdir(session_dir):
+            # 只需要以.json结尾的文件
+            if session.endswith(".json"):
+                # 字符串.replace(要删掉的内容, 替换成什么),把 .json 替换成空（空字符串）= 直接删除
+                session_list.append(session.replace(".json", ""))
+    return session_list
+
+
 # 标题
 st.title("AI智能伴侣")
 
-# logo
-st.logo("c:\\Users\\木\\Desktop\\PythonStudy\\py_project01\\second\\resource\\logo.png")
+# logo,使用 os.path.dirname(__file__) 获取当前脚本所在目录
+st.logo(os.path.join(os.path.dirname(__file__), "resource", "logo.png"))
 
 # 初始化伴侣信息
 if "nick_name" not in st.session_state:
@@ -46,6 +86,9 @@ system_prompt = "你是助理，名字叫%s，性格是%s，语言简练"
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+if "current_session" not in st.session_state:
+    st.session_state.current_session = generate_session()
+
 # 展示聊天记录
 for message in st.session_state.messages:
     st.chat_message(message["role"]).write(message['content'])
@@ -56,10 +99,41 @@ for message in st.session_state.messages:
 
 # 左侧的侧边栏,with是上下文管理器
 with st.sidebar:
+    # 会话信息
+    st.subheader("AI控制面板")
+    # stretch和父元素宽度一致
+    if st.button("新建会话", width="stretch", icon="➕"):
+        # 1.保存当前会话信息
+        save_session()
+
+        # 2.创建新的会话信息,如果有聊天记录，才创建新的会话
+        if st.session_state.messages:
+            st.session_state.messages = []
+            st.session_state.current_session = generate_session()
+            save_session()
+            st.rerun()
+
+    # 展示历史会话
+    st.text("历史会话")
+    session_list = load_sessions()
+    for session in session_list:
+        # 在一行展示，第一个占4个单位，第二个占1个单位
+        col1, col2 = st.columns([4, 1])
+        with col1:
+            if st.button(f"{session}", icon="📄", width="stretch", key=f"load_{session}"):
+                # 加载会话信息
+                pass
+        with col2:
+            if st.button("", icon="❌️", width="stretch", key=f"delete_{session}"):
+                # 删除会话信息
+                pass
+                
+
     st.subheader("伴侣信息")
     # 姓名输入框
     nick_name = st.text_input("姓名", value=st.session_state.nick_name)
     st.session_state.nick_name = nick_name
+
     # 性格输入框
     nature = st.text_area("性格", value=st.session_state.nature)
     st.session_state.nature = nature
@@ -107,3 +181,4 @@ if prompt: #字符串会自动转化为bool类型
 
     # 保存大模型返回的内容
     st.session_state.messages.append({"role": "assistant", "content": full_response})
+    save_session()
