@@ -54,6 +54,7 @@ def save_session():
         with open(file_path, "w", encoding="utf-8") as f:
             json.dump(session_data, f, ensure_ascii=False, indent=2)
 
+#加载全部会话信息
 def load_sessions():
     session_list = []
     session_dir = os.path.join(os.path.dirname(__file__), "session")
@@ -65,7 +66,45 @@ def load_sessions():
                 session_list.append(session.replace(".json", ""))
     return session_list
 
+# 加载指定会话信息
+def load_session(session):
+    try:
+        session_dir = os.path.join(os.path.dirname(__file__), "session", f"{session}.json")
+        # 判断文件是否存在
+        if os.path.exists(session_dir):
+            # 读取文件内容，session_data的数据是一个字典，包含nick_name、nature、messages、current_session等信息
+            with open(session_dir, "r", encoding="utf-8") as f:
+                session_data = json.load(f)
+                # 从session_data中提取nick_name、nature、messages、current_session等信息
+                # 并将它们赋值给session_state中的对应项
+                st.session_state.nick_name = session_data["nick_name"]
+                st.session_state.nature = session_data["nature"]
+                st.session_state.messages = session_data["messages"]
+                st.session_state.current_session = session_data["current_session"]
+    except Exception:
+        st.error(f"加载会话信息失败")
 
+# 删除指定会话信息
+def delete_session(session):
+    try:
+        session_dir = os.path.join(os.path.dirname(__file__), "session", f"{session}.json")
+        # 判断文件是否存在
+        if os.path.exists(session_dir):
+            # 删除文件
+            os.remove(session_dir)
+            # 如果删除的是当前会话，需要更新当前会话
+            if session == st.session_state.current_session:
+                st.session_state.messages = []
+                # 构建新的会话名称
+                """
+                Streamlit的 st.session_state 是一个特殊的对象，
+                它会跟踪应用的状态。当你修改 st.session_state 中的任何值时，
+                Streamlit会自动重新运行整个脚本，以反映新的状态。
+                """
+                st.session_state.current_session = generate_session()             
+    except Exception:
+        st.error(f"删除会话信息失败")
+            
 # 标题
 st.title("AI智能伴侣")
 
@@ -90,6 +129,7 @@ if "current_session" not in st.session_state:
     st.session_state.current_session = generate_session()
 
 # 展示聊天记录
+st.text(f"会话名称：{st.session_state.current_session}")
 for message in st.session_state.messages:
     st.chat_message(message["role"]).write(message['content'])
     # if message["role"] == "user":
@@ -120,13 +160,16 @@ with st.sidebar:
         # 在一行展示，第一个占4个单位，第二个占1个单位
         col1, col2 = st.columns([4, 1])
         with col1:
-            if st.button(f"{session}", icon="📄", width="stretch", key=f"load_{session}"):
+            if st.button(f"{session}", icon="📄", width="stretch", key=f"load_{session}",type="primary" if session == st.session_state.current_session else "secondary"):
                 # 加载会话信息
-                pass
+                load_session(session)
+                st.rerun()
         with col2:
             if st.button("", icon="❌️", width="stretch", key=f"delete_{session}"):
                 # 删除会话信息
-                pass
+                delete_session(session)
+                st.rerun()
+                
                 
 
     st.subheader("伴侣信息")

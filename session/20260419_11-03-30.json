@@ -4,12 +4,12 @@
   "messages": [
     {
       "role": "user",
-      "content": "你好"
+      "content": "你吃饭了吗"
     },
     {
       "role": "assistant",
-      "content": "你好，我是小沈。"
+      "content": "吃了。"
     }
   ],
-  "current_session": "20260419_10-46-40"
+  "current_session": "20260419_11-03-30"
 }
