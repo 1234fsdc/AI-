@@ -64,6 +64,7 @@ def load_sessions():
             if session.endswith(".json"):
                 # 字符串.replace(要删掉的内容, 替换成什么),把 .json 替换成空（空字符串）= 直接删除
                 session_list.append(session.replace(".json", ""))
+    session_list.sort(reverse=True)
     return session_list
 
 # 加载指定会话信息
@@ -169,8 +170,8 @@ with st.sidebar:
                 # 删除会话信息
                 delete_session(session)
                 st.rerun()
-                
-                
+    # 分割线
+    st.divider()                
 
     st.subheader("伴侣信息")
     # 姓名输入框
