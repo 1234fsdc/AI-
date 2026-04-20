@@ -18,7 +18,7 @@ import json
 
 # 数字页面的配置项
 st.set_page_config(
-    page_title="AI智能伴侣",
+    page_title="AI智能助手",
     page_icon="🤖",
     # 布局
     layout="wide",
@@ -107,19 +107,19 @@ def delete_session(session):
         st.error(f"删除会话信息失败")
             
 # 标题
-st.title("AI智能伴侣")
+st.title("AI智能助手")
 
 # logo,使用 os.path.dirname(__file__) 获取当前脚本所在目录
 st.logo(os.path.join(os.path.dirname(__file__), "resource", "logo.png"))
 
-# 初始化伴侣信息
+# 初始化助手信息
 if "nick_name" not in st.session_state:
     st.session_state.nick_name = "小沈"
 if "nature" not in st.session_state:
     st.session_state.nature = "言简意赅的助手"
 
 # 系统提示词
-system_prompt = "你是助理，名字叫%s，性格是%s，语言简练"
+system_prompt = "你是助理，名字叫%s，特点是%s，语言简练"
 
 
 # 初始化聊天信息
@@ -173,13 +173,13 @@ with st.sidebar:
     # 分割线
     st.divider()                
 
-    st.subheader("伴侣信息")
+    st.subheader("助手信息")
     # 姓名输入框
     nick_name = st.text_input("姓名", value=st.session_state.nick_name)
     st.session_state.nick_name = nick_name
 
-    # 性格输入框
-    nature = st.text_area("性格", value=st.session_state.nature)
+    # 特点输入框
+    nature = st.text_area("特点", value=st.session_state.nature)
     st.session_state.nature = nature
 
 # 创建与AI大模型交互的客户端对象
