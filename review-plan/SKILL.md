@@ -1,7 +1,7 @@
 ---
 name: review-plan
 description: >
-  并行执行内部审查和同行评审，整合结果后返回针对计划的评价和改进建议。Review a plan by running internal reviews and a peer review in parallel and returning combined findings. Use when the user asks to "review my plan", "check my plan", "critique my plan", or wants feedback on a plan.
+  多维度审查方案并整合为评价和改进建议。Review a plan across multiple dimensions and return combined findings with improvement suggestions. Use when the user asks to "review my plan", "check my plan", "critique my plan", or wants feedback on a plan.
 ---
 
 ## 触发方式
@@ -29,7 +29,7 @@ description: >
 
 在技术评审之前，先回答一个根本问题：**这个方案真的能解决用户的问题吗？**
 
-这是一个独立的预审步骤，在技术评审之前由主代理完成，不另派子代理。
+这是一个独立的预审步骤，先于技术评审完成。
 
 **🎯 问题对准度检查清单：**
 
@@ -50,23 +50,17 @@ description: >
 
 **评分（1-10）**：综合判定方案与问题的匹配度。如果评分低于 4 分，强烈建议先重新审视方案方向，不要在错误的方向上继续优化。
 
-### Step 3: 并行评审（3 个子代理）
+### Step 3: 技术维度评审
 
-将 6 个技术维度分成 3 组，用 **并行子代理** 同时评审：
+主代理在同一上下文中按以下顺序逐一评审 6 个维度：
 
-| 代理 | 评审维度 |
-|------|---------|
-| **架构可行性组**（feasibility-agent） | 🛠️ 可行性 + 🏗️ 架构合理性 |
-| **安全性能组**（security-agent） | 🔒 安全性 + ⚡ 性能考量 |
-| **边界质量组**（quality-agent） | 🔄 边界情况处理 + 📖 可维护性 |
+🛠️ 可行性 → 🏗️ 架构合理性 → 🔒 安全性 → ⚡ 性能考量 → 🔄 边界情况处理 → 📖 可维护性
 
-每个子代理独立执行，互不干扰，生成各自的评审报告。
-
-> **⚠️ 零上下文约束**：每个子代理**不接收对话历史**，不知道这个方案为什么写、之前讨论过什么。只基于方案文本 + 代码库做判断。防止锚定效应——同一个模型审自己参与写的方案，容易沿着原思路走，发现不了"这条路根本不通"。
+> **提示**：只基于方案文本与代码库判断，警惕顺着方案原有思路走——发现"这条路根本不通"比修补细节更重要。
 
 #### 每个维度的评审结构
 
-每个子代理对负责的 2 个维度，按以下结构逐一评审：
+每个维度按以下结构逐一评审：
 
 **Step A — 核对检查清单（Baseline）**
 每个维度有一份固定的检查清单，逐项标注状态：
@@ -155,9 +149,7 @@ description: >
 
 ### Step 4: 汇总评审报告
 
-等待 3 个子代理完成后，汇总成最终报告：
-
-等待 3 个子代理完成后，按 `references/report-template.md` 的模板汇总成最终报告。
+6 个维度全部评审后，按 `references/report-template.md` 的模板汇总成最终报告。
 
 同时保存到当前工作目录 `review-plan-output-YYYY-MM-DD-HHmmss.md`（无工作目录时只在对话中输出，不落盘）。
 
